@@ -5,36 +5,36 @@
 		<gesmes:name>European Central Bank</gesmes:name>
 	</gesmes:Sender>
 	<Cube>
-		<Cube time='2026-11-27'>
-			<Cube currency='USD' rate='1.0957'/>
-			<Cube currency='JPY' rate='174.81'/>
-			<Cube currency='CZK' rate='24.435'/>
-			<Cube currency='DKK' rate='7.4737'/>
-			<Cube currency='GBP' rate='0.83504'/>
-			<Cube currency='HUF' rate='369.73'/>
-			<Cube currency='PLN' rate='4.4678'/>
-			<Cube currency='RON' rate='5.3437'/>
-			<Cube currency='SEK' rate='11.2080'/>
-			<Cube currency='CHF' rate='0.9157'/>
+		<Cube time='2026-11-30'>
+			<Cube currency='USD' rate='1.0894'/>
+			<Cube currency='JPY' rate='173.91'/>
+			<Cube currency='CZK' rate='24.409'/>
+			<Cube currency='DKK' rate='7.4736'/>
+			<Cube currency='GBP' rate='0.83490'/>
+			<Cube currency='HUF' rate='369.65'/>
+			<Cube currency='PLN' rate='4.4740'/>
+			<Cube currency='RON' rate='5.3445'/>
+			<Cube currency='SEK' rate='11.2320'/>
+			<Cube currency='CHF' rate='0.9153'/>
 			<Cube currency='ISK' rate='137.20'/>
-			<Cube currency='NOK' rate='10.6850'/>
-			<Cube currency='TRY' rate='55.6474'/>
-			<Cube currency='AUD' rate='1.6431'/>
-			<Cube currency='BRL' rate='6.0246'/>
-			<Cube currency='CAD' rate='1.5608'/>
-			<Cube currency='CNY' rate='7.2912'/>
-			<Cube currency='HKD' rate='8.5774'/>
-			<Cube currency='IDR' rate='20136.83'/>
-			<Cube currency='ILS' rate='3.6261'/>
-			<Cube currency='INR' rate='101.9040'/>
-			<Cube currency='KRW' rate='1462.65'/>
-			<Cube currency='MXN' rate='21.3794'/>
-			<Cube currency='MYR' rate='4.5170'/>
-			<Cube currency='NZD' rate='1.9990'/>
-			<Cube currency='PHP' rate='69.828'/>
-			<Cube currency='SGD' rate='1.4132'/>
-			<Cube currency='THB' rate='37.177'/>
-			<Cube currency='ZAR' rate='18.9949'/>
+			<Cube currency='NOK' rate='10.7135'/>
+			<Cube currency='TRY' rate='55.3554'/>
+			<Cube currency='AUD' rate='1.6479'/>
+			<Cube currency='BRL' rate='6.0563'/>
+			<Cube currency='CAD' rate='1.5554'/>
+			<Cube currency='CNY' rate='7.2472'/>
+			<Cube currency='HKD' rate='8.5326'/>
+			<Cube currency='IDR' rate='20038.75'/>
+			<Cube currency='ILS' rate='3.6069'/>
+			<Cube currency='INR' rate='100.5595'/>
+			<Cube currency='KRW' rate='1449.87'/>
+			<Cube currency='MXN' rate='21.4597'/>
+			<Cube currency='MYR' rate='4.4938'/>
+			<Cube currency='NZD' rate='2.0070'/>
+			<Cube currency='PHP' rate='69.451'/>
+			<Cube currency='SGD' rate='1.4071'/>
+			<Cube currency='THB' rate='36.925'/>
+			<Cube currency='ZAR' rate='19.0111'/>
 		</Cube>
 	</Cube>
 </gesmes:Envelope>
