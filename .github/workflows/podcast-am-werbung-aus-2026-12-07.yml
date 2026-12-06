@@ -1,0 +1,135 @@
+name: "Podcasts AM: Werbung per Fernschalter aus (07.12.2026, 08:30 MEZ)"
+
+# EINMALIG. Andreas, 06.12.2026: Die Werbung in iOS 1.0017 soll am Montag, 07.12.2026, um
+# 08:30 Uhr deutscher Zeit (07:30 UTC) per Fernschalter aus — "ads": false in
+# podcast-am/paywall.json, in allen drei Blöcken. Damit zeigt 1.0017 wieder die Paywall C
+# und keine Werbung mehr; ältere und neuere Versionen kennen den Schlüssel nicht und
+# übergehen ihn. 08:30 statt sofort, damit der Markttest noch einen vollen Verkaufstag hat
+# (Apples Tag endet 09:00 MEZ).
+#
+# Warum ein Workflow und kein Push vom Mac: Der Mac schläft nachts oft. Warum so viele
+# Startzeiten: GitHub startet geplante Läufe hier mit ein bis sieben Stunden Verspätung
+# (gemessen an "EZB-Kurse spiegeln", 03. und 04.12.2026). Jeder Lauf, der im Fenster von
+# fünf Stunden vor 07:30 UTC beginnt, WARTET bis genau 07:30 UTC und schaltet dann. Wer zu
+# früh dran ist, tut nichts; wer nach der Umstellung kommt, findet nichts zu tun.
+#
+# Nach der Umstellung wird diese Datei wieder gelöscht (Mac-Chat). Sie kann auch danach
+# keinen Schaden anrichten: Später als zwölf Stunden nach dem Ziel tut sie nichts.
+
+on:
+  schedule:
+    - cron: "45 21 6 12 *"
+    - cron: "45 23 6 12 *"
+    - cron: "45 1 7 12 *"
+    - cron: "15 3 7 12 *"
+    - cron: "15 4 7 12 *"
+    - cron: "15 5 7 12 *"
+    - cron: "15 6 7 12 *"
+    - cron: "0 7 7 12 *"
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Probelauf: nicht warten, nichts veröffentlichen, nur zeigen"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: podcast-am-werbung-aus
+  cancel-in-progress: false
+
+jobs:
+  schalten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      ZIEL: "2026-12-07T07:30:00Z"
+      PROBE: ${{ github.event_name == 'workflow_dispatch' && inputs.probe }}
+    steps:
+      - name: Auf 07:30 UTC warten
+        id: warten
+        run: |
+          set -euo pipefail
+          ziel=$(date -u -d "$ZIEL" +%s)
+          jetzt=$(date -u +%s)
+          echo "Jetzt $(date -u +%FT%TZ), Ziel $ZIEL, Probe: $PROBE"
+          if [ "$PROBE" = "true" ]; then
+            echo "Probelauf: es wird nicht gewartet und nichts veröffentlicht."
+            echo "weiter=ja" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ $(( ziel - jetzt )) -gt $(( 5 * 3600 + 900 )) ]; then
+            echo "Zu früh (mehr als 5 h 15 min vor dem Ziel) — ein späterer Lauf übernimmt."
+            echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ $(( jetzt - ziel )) -gt $(( 12 * 3600 )) ]; then
+            echo "Mehr als zwölf Stunden nach dem Ziel — dieser Workflow tut nichts mehr."
+            echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          while [ "$(date -u +%s)" -lt "$ziel" ]; do
+            rest=$(( ziel - $(date -u +%s) ))
+            if [ "$rest" -gt 600 ]; then echo "noch $(( rest / 60 )) min"; sleep 600; else sleep "$rest"; fi
+          done
+          echo "Es ist $(date -u +%FT%TZ)."
+          echo "weiter=ja" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.warten.outputs.weiter == 'ja'
+
+      - name: Datei schreiben und prüfen
+        id: datei
+        if: steps.warten.outputs.weiter == 'ja'
+        run: |
+          set -euo pipefail
+          cat > podcast-am/paywall.json <<'JSON'
+          {
+            "default": { "paywall": "c", "frequency": 1, "subscriptions": false, "closeDelay": 0, "ads": false },
+            "regions": {
+              "US": { "paywall": "c", "frequency": 1, "subscriptions": false, "closeDelay": 0, "ads": false },
+              "CN": { "paywall": "c", "frequency": 1, "subscriptions": false, "closeDelay": 0, "ads": false }
+            }
+          }
+          JSON
+          python3 - <<'PY'
+          import json
+          d = json.load(open('podcast-am/paywall.json'))
+          bloecke = [d['default'], d['regions']['US'], d['regions']['CN']]
+          soll = {'paywall': 'c', 'frequency': 1, 'subscriptions': False, 'closeDelay': 0, 'ads': False}
+          assert all(b == soll for b in bloecke), bloecke
+          assert set(d) == {'default', 'regions'} and set(d['regions']) == {'US', 'CN'}, d
+          print('Datei in Ordnung:', soll)
+          PY
+          if git diff --quiet -- podcast-am/paywall.json; then
+            echo "Schon umgestellt — nichts zu tun."
+            echo "geaendert=nein" >> "$GITHUB_OUTPUT"
+          else
+            git --no-pager diff -- podcast-am/paywall.json
+            echo "geaendert=ja" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Veröffentlichen
+        if: steps.datei.outputs.geaendert == 'ja' && env.PROBE != 'true'
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add podcast-am/paywall.json
+          git commit -m "Podcasts AM paywall file: advertising off for 1.0017, everywhere (Andreas, 07.12.2026 08:30)"
+          for versuch in 1 2 3 4; do
+            if git push; then echo "Gepusht um $(date -u +%FT%TZ)."; exit 0; fi
+            echo "Push abgelehnt (Versuch $versuch) — hole den Stand und versuche es noch einmal."
+            git pull --rebase
+          done
+          echo "Der Push ist viermal gescheitert." >&2; exit 1
+
+      - name: Messen, wann es live ist
+        if: steps.datei.outputs.geaendert == 'ja' && env.PROBE != 'true'
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS "https://amapps.app/podcast-am/paywall.json?t=$(date +%s)" | grep -q '"ads": false'; then
+              echo "LIVE um $(date -u +%FT%TZ)."; exit 0
+            fi
+            sleep 10
+          done
+          echo "Nach zehn Minuten noch nicht live — bitte nachsehen." >&2; exit 1
