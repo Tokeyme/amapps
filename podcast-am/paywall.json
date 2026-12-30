@@ -1,7 +1,7 @@
 {
-  "default": { "paywall": "b", "frequency": 1, "subscriptions": false, "subscriptionsAfterDays": 14, "closeDelay": 3, "ads": false },
+  "default": { "paywall": "b", "frequency": 1, "subscriptions": false, "subscriptionsAfterDays": 14, "closeDelay": 3, "ads": false, "playerButtonsBelow": true },
   "regions": {
-    "US": { "paywall": "b", "frequency": 1, "subscriptions": false, "subscriptionsAfterDays": 14, "closeDelay": 3, "ads": false },
-    "CN": { "paywall": "b", "frequency": 1, "subscriptions": false, "subscriptionsAfterDays": 14, "closeDelay": 3, "ads": false }
+    "US": { "paywall": "b", "frequency": 1, "subscriptions": false, "subscriptionsAfterDays": 14, "closeDelay": 3, "ads": false, "playerButtonsBelow": true },
+    "CN": { "paywall": "b", "frequency": 1, "subscriptions": false, "subscriptionsAfterDays": 14, "closeDelay": 3, "ads": false, "playerButtonsBelow": true }
   }
 }
